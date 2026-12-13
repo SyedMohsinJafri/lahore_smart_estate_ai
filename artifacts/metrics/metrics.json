@@ -1,0 +1,102 @@
+{
+  "source": "SYNTHETIC dataset (generated for development/testing - NOT real market data)",
+  "is_synthetic": true,
+  "cleaning_report": {
+    "raw_rows": 6060,
+    "duplicates_removed": 60,
+    "missing_values_before_imputation": {
+      "covered_area_sqft": 90,
+      "bathrooms": 90,
+      "floors": 60,
+      "house_age": 120,
+      "condition": 120,
+      "furnishing": 120,
+      "gas": 60,
+      "price_pkr": 20
+    },
+    "dropped_missing_target_or_key_fields": 20,
+    "dropped_implausible_values": 10,
+    "outliers_removed_iqr": 23,
+    "clean_rows": 5947
+  },
+  "n_train": 4757,
+  "n_test": 1190,
+  "models": {
+    "decision_tree": {
+      "name": "Decision Tree Regressor",
+      "test": {
+        "MAE": 11834264.967393143,
+        "MSE": 405765394270667.6,
+        "RMSE": 20143619.194937825,
+        "R2": 0.9035327886800961,
+        "MAPE_pct": 16.208092988729412
+      },
+      "train": {
+        "MAE": 9964277.791654019,
+        "MSE": 256058904905244.16,
+        "RMSE": 16001840.672411539,
+        "R2": 0.9418281565126423,
+        "MAPE_pct": 14.169946044617665
+      },
+      "cv_rmse": 19144826.74346993,
+      "best_params": {
+        "max_depth": 8,
+        "min_samples_leaf": 2,
+        "min_samples_split": 2
+      },
+      "train_seconds": 4.77
+    },
+    "linear_regression": {
+      "name": "Linear Regression",
+      "test": {
+        "MAE": 5138673.916481329,
+        "MSE": 72167455369836.19,
+        "RMSE": 8495143.045872517,
+        "R2": 0.9828428119650395,
+        "MAPE_pct": 6.476495874425065
+      },
+      "train": {
+        "MAE": 5127609.76543813,
+        "MSE": 74042262476350.08,
+        "RMSE": 8604781.37295481,
+        "R2": 0.9831789685040714,
+        "MAPE_pct": 6.398970941460547
+      },
+      "cv_rmse": 8694948.322427994,
+      "best_params": {
+        "fit_intercept": true,
+        "note": "closed-form least squares, no tuning needed"
+      },
+      "train_seconds": 0.11
+    },
+    "random_forest": {
+      "name": "Random Forest Regressor",
+      "test": {
+        "MAE": 8998622.610192932,
+        "MSE": 247547437025156.78,
+        "RMSE": 15733640.297946205,
+        "R2": 0.9411477389240419,
+        "MAPE_pct": 11.939079778800282
+      },
+      "train": {
+        "MAE": 7091051.154369068,
+        "MSE": 153529343541335.72,
+        "RMSE": 12390695.845727783,
+        "R2": 0.9651209750096044,
+        "MAPE_pct": 9.293160540228277
+      },
+      "cv_rmse": 17053365.124856643,
+      "best_params": {
+        "n_estimators": 30,
+        "min_samples_leaf": 4,
+        "max_features": 0.5,
+        "max_depth": 12
+      },
+      "train_seconds": 0.97
+    }
+  },
+  "best_model": "linear_regression",
+  "best_model_name": "Linear Regression",
+  "selection_rule": "lowest test RMSE",
+  "trained_at": "2026-11-29 14:48:40"
+}

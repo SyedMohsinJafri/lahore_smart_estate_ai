@@ -1,0 +1,5 @@
+n_estimators,min_samples_leaf,max_features,max_depth,cv_rmse_pkr
+30,4,0.5,12,17053365.124856643
+50,2,0.5,8,17962328.69686953
+50,2,sqrt,8,23864472.16547111
+30,2,sqrt,8,24015659.216989636
