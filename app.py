@@ -11,12 +11,38 @@ from estate.models import decision_tree as DT, linear_regression as LR, random_f
 st.set_page_config(page_title="Lahore Smart Estate AI", page_icon="🏡", layout="wide")
 st.markdown("""
 <style>
-.block-container {padding-top: 1.6rem;}
-.hero {background: linear-gradient(120deg,#12403c,#2a9d8f); color:white; padding:1.2rem 1.6rem;
-       border-radius:14px; margin-bottom:1rem;}
-.hero h1 {margin:0; font-size:2rem; color:white;} .hero p {margin:.2rem 0 0; opacity:.9;}
-.card {border:1px solid rgba(128,128,128,.3); border-radius:12px; padding:1rem; height:100%;}
-.price {font-size:2.2rem; font-weight:700; color:#2a9d8f;}
+.stApp {background:#f4f1e9; color:#202a35;}
+.block-container {padding-top:2rem; padding-bottom:3rem; max-width:1500px;}
+[data-testid="stSidebar"] {background:linear-gradient(180deg,#121d2b 0%,#1b2938 100%); border-right:1px solid #b89a5a;}
+[data-testid="stSidebar"] * {color:#f4f0e7;}
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {color:#d7d2c8;}
+[data-testid="stSidebar"] hr {border-color:rgba(207,177,112,.3);}
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {color:#c8c0b1;}
+[data-testid="stSidebar"] [data-testid="stRadio"] label {padding:.45rem .55rem; border-radius:8px;}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {background:rgba(213,182,110,.12);}
+[data-testid="stSidebar"] [data-testid="stRadio"] input {accent-color:#d5b66e;}
+.sidebar-brand {padding:.6rem 0 1.1rem; border-bottom:1px solid rgba(207,177,112,.35); margin-bottom:1.2rem;}
+.sidebar-brand .brand-mark {font-size:.72rem; color:#d5b66e; letter-spacing:.22em; text-transform:uppercase;}
+.sidebar-brand h2 {margin:.45rem 0 .2rem; color:#fff; font-family:Georgia,serif; font-size:1.4rem; font-weight:500;}
+.sidebar-brand p {margin:0; color:#c8c0b1; font-size:.78rem;}
+.hero {background:linear-gradient(115deg,#142130 0%,#24394a 68%,#30473f 100%); color:#f8f5ed;
+       padding:2rem 2.2rem; border-radius:16px; margin-bottom:1.35rem;
+       border:1px solid rgba(207,177,112,.65); box-shadow:0 12px 30px rgba(20,33,48,.15);}
+.hero h1 {margin:0; font-family:Georgia,serif; font-size:2.35rem; font-weight:500; color:#f8f5ed; letter-spacing:.01em;}
+.hero p {margin:.55rem 0 0; color:#e0d9ca; font-size:.98rem;}
+.hero .eyebrow {color:#d5b66e; font-size:.7rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase;}
+.card {background:#fffdfa; border:1px solid #e3dccb; border-radius:14px; padding:1.2rem; height:100%;
+       box-shadow:0 5px 16px rgba(31,42,53,.05);}
+.price {font-size:2.2rem; font-weight:700; color:#98783c;}
+h1, h2, h3 {font-family:Georgia,serif; color:#1e2b38;}
+[data-testid="stMetric"] {background:#fffdfa; border:1px solid #e4ddcf; padding:1rem 1.1rem; border-radius:12px;
+                          box-shadow:0 4px 14px rgba(31,42,53,.04);}
+[data-testid="stMetricLabel"] {color:#69727a;}
+[data-testid="stMetricValue"] {color:#1e2b38;}
+.stButton > button, [data-testid="stFormSubmitButton"] button {background:#1d3040; color:#f8f5ed; border:1px solid #b89a5a;
+       border-radius:9px; transition:all .2s ease;}
+.stButton > button:hover, [data-testid="stFormSubmitButton"] button:hover {background:#98783c; color:white; border-color:#98783c;}
+[data-testid="stAlert"] {border-radius:10px;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -87,16 +113,24 @@ def show_img(name, caption=None):
 
 
 # ------------------------------------------------------------------ sidebar
-st.sidebar.title("🏡 Lahore Smart Estate AI")
-page = st.sidebar.radio("Navigate", [
+st.sidebar.markdown(
+    '<div class="sidebar-brand"><div class="brand-mark">Lahore · Pakistan</div>'
+    '<h2>Smart Estate AI</h2><p>Property intelligence, refined.</p></div>',
+    unsafe_allow_html=True,
+)
+st.sidebar.caption("EXPLORE")
+page = st.sidebar.radio("Choose a section", [
     "Dashboard", "House Price Prediction", "Model Comparison", "Decision Tree Analysis",
-    "Linear Regression Analysis", "Random Forest Analysis", "Market Analytics"])
+    "Linear Regression Analysis", "Random Forest Analysis", "Market Analytics"],
+    label_visibility="collapsed")
+st.sidebar.markdown("---")
 st.sidebar.caption(f"Data: {metrics['source']}")
 if metrics["is_synthetic"]:
     st.sidebar.warning("Synthetic demo data - prices are NOT real market values.")
 
-st.markdown('<div class="hero"><h1>Lahore Smart Estate AI</h1><p>House price prediction in Lahore using three '
-            'regression algorithms: Decision Tree, Linear Regression and Random Forest</p></div>',
+st.markdown('<div class="hero"><div class="eyebrow">Real estate intelligence · Lahore</div>'
+            '<h1>Lahore Smart Estate AI</h1><p>Thoughtful property insights powered by three complementary '
+            'regression models.</p></div>',
             unsafe_allow_html=True)
 if metrics["is_synthetic"]:
     st.warning("⚠️ This application is currently running on a **synthetic dataset** created for development and "
@@ -105,12 +139,13 @@ if metrics["is_synthetic"]:
 
 # ================================================================== A. Dashboard
 if page == "Dashboard":
-    c = st.columns(5)
+    c = st.columns(3)
     c[0].metric("Total properties", f"{len(data):,}")
     c[1].metric("Housing societies", data["society"].nunique())
     c[2].metric("Average price", f"PKR {data[C.TARGET].mean()/1e7:,.2f} Cr")
-    c[3].metric("Highest price", f"PKR {data[C.TARGET].max()/1e7:,.2f} Cr")
-    c[4].metric("Lowest price", f"PKR {data[C.TARGET].min()/1e7:,.2f} Cr")
+    c = st.columns(2)
+    c[0].metric("Highest price", f"PKR {data[C.TARGET].max()/1e7:,.2f} Cr")
+    c[1].metric("Lowest price", f"PKR {data[C.TARGET].min()/1e7:,.2f} Cr")
     st.caption("Counts are after cleaning (duplicates, missing targets and outliers removed).")
 
     st.subheader("Available housing societies")
