@@ -21,7 +21,7 @@ def train(X_train, y_train, quick=False, seed=C.RANDOM_STATE):
     start = time.time()
     model = base.make_model(LinearRegression(), scale=True)
     cv = cross_val_score(model, X_train, y_train, cv=KFold(5, shuffle=True, random_state=seed),
-                         scoring="neg_root_mean_squared_error", n_jobs=-1)
+                         scoring="neg_root_mean_squared_error", n_jobs=1)
     model.fit(X_train, y_train)
     return {"model": model, "best_params": {"fit_intercept": True, "note": "closed-form least squares, no tuning needed"},
             "cv_rmse": float(-cv.mean()), "tuning_table": None, "train_seconds": time.time() - start}

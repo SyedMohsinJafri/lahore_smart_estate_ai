@@ -12,7 +12,7 @@ Decision Tree (primary), Linear Regression, Random Forest.
 ```bash
 pip install -r requirements.txt
 python run_pipeline.py          # generate data, clean, EDA, train + tune 3 models, evaluate, save (~1 min)
-streamlit run app.py            # web app (also trains automatically on first launch if needed)
+streamlit run app.py            # web app (uses quick, single-worker training if needed)
 python -m pytest -q             # tests
 ```
 `python run_pipeline.py --quick` uses tiny tuning grids for a fast smoke test.

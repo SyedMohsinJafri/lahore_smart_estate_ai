@@ -34,7 +34,7 @@ def train(X_train, y_train, quick=False, seed=C.RANDOM_STATE):
     start = time.time()
     est = base.make_model(DecisionTreeRegressor(random_state=seed), scale=False)
     search = GridSearchCV(est, QUICK_GRID if quick else PARAM_GRID, cv=KFold(5, shuffle=True, random_state=seed),
-                          scoring="neg_root_mean_squared_error", n_jobs=-1, refit=True)
+                          scoring="neg_root_mean_squared_error", n_jobs=1, refit=True)
     search.fit(X_train, y_train)
     res = pd.DataFrame(search.cv_results_)
     tuning = pd.DataFrame({

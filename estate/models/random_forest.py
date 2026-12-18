@@ -37,10 +37,10 @@ def train(X_train, y_train, quick=False, seed=C.RANDOM_STATE):
     est = base.make_model(RandomForestRegressor(random_state=seed, n_jobs=1), scale=False)
     search = RandomizedSearchCV(est, QUICK_DIST if quick else PARAM_DIST, n_iter=4 if quick else 14,
                                 cv=KFold(3, shuffle=True, random_state=seed), random_state=seed,
-                                scoring="neg_root_mean_squared_error", n_jobs=-1, refit=True)
+                                scoring="neg_root_mean_squared_error", n_jobs=1, refit=True)
     search.fit(X_train, y_train)
     best = search.best_estimator_
-    base.get_estimator(best).set_params(n_jobs=-1)
+    base.get_estimator(best).set_params(n_jobs=1)
     res = pd.DataFrame(search.cv_results_)
     cols = [c for c in res.columns if c.startswith("param_")]
     tuning = res[cols].rename(columns=lambda c: c.replace("param_regressor__model__", ""))

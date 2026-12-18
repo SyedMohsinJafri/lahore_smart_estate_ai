@@ -51,15 +51,15 @@ h1, h2, h3 {font-family:Georgia,serif; color:#1e2b38;}
 def ensure_artifacts():
     """Train automatically on first launch (or if saved models can't be loaded)."""
     if not P.models_ready():
-        with st.spinner("First run: generating data and training the three models (about a minute)..."):
+        with st.spinner("First run: training the models with memory-light settings..."):
             from estate.train_models import train_all
-            train_all()
+            train_all(quick=True)
     try:
         return P.load_models()
     except Exception:  # e.g. scikit-learn version changed -> retrain
-        with st.spinner("Saved models are incompatible with this environment - retraining..."):
+        with st.spinner("Saved models are incompatible - retraining with memory-light settings..."):
             from estate.train_models import train_all
-            train_all()
+            train_all(quick=True)
         return P.load_models()
 
 
