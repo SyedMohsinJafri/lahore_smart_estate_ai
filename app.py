@@ -49,18 +49,12 @@ h1, h2, h3 {font-family:Georgia,serif; color:#1e2b38;}
 
 # ------------------------------------------------------------------ data / model loading
 def ensure_artifacts():
-    """Train automatically on first launch (or if saved models can't be loaded)."""
+    """Train only when the saved model artifacts are missing."""
     if not P.models_ready():
-        with st.spinner("First run: training the models with memory-light settings..."):
+        with st.spinner("First run: generating data and training the three models (about a minute)..."):
             from estate.train_models import train_all
-            train_all(quick=True)
-    try:
-        return P.load_models()
-    except Exception:  # e.g. scikit-learn version changed -> retrain
-        with st.spinner("Saved models are incompatible - retraining with memory-light settings..."):
-            from estate.train_models import train_all
-            train_all(quick=True)
-        return P.load_models()
+            train_all()
+    return P.load_models()
 
 
 @st.cache_resource(show_spinner=False)
@@ -109,7 +103,7 @@ def metric_row(key):
 def show_img(name, caption=None):
     p = C.FIG_DIR / name
     if p.exists():
-        st.image(str(p), caption=caption, use_container_width=True)
+        st.image(str(p), caption=caption, width="stretch")
 
 
 # ------------------------------------------------------------------ sidebar
@@ -219,16 +213,16 @@ elif page == "House Price Prediction":
                 st.write(f"→ Leaf reached with {expl['leaf_samples']} training houses; typical price "
                          f"PKR {expl['leaf_price']/1e6:,.1f} M")
                 st.plotly_chart(V.importance_bar(DT.feature_importance(models[key]), "Overall feature importance",
-                                                 V.MODEL_COLORS[key]), use_container_width=True)
+                                                 V.MODEL_COLORS[key]), width="stretch")
             elif key == LR.KEY:
-                st.plotly_chart(V.contribution_bar(expl), use_container_width=True)
-                st.dataframe(expl.round(3), use_container_width=True, hide_index=True)
+                st.plotly_chart(V.contribution_bar(expl), width="stretch")
+                st.dataframe(expl.round(3), width="stretch", hide_index=True)
             else:
                 st.plotly_chart(V.importance_bar(RF.feature_importance(models[key]), "Overall feature importance",
-                                                 V.MODEL_COLORS[key]), use_container_width=True)
+                                                 V.MODEL_COLORS[key]), width="stretch")
                 st.write(f"{expl['n_trees']} trees voted. Range: PKR {expl['min']/1e6:,.1f} M – "
                          f"{expl['max']/1e6:,.1f} M, median PKR {expl['median']/1e6:,.1f} M.")
-                st.plotly_chart(V.tree_prediction_hist(expl["tree_predictions"], price), use_container_width=True)
+                st.plotly_chart(V.tree_prediction_hist(expl["tree_predictions"], price), width="stretch")
 
             st.subheader("Same property, all three algorithms")
             allp = P.predict_all(models, inp)
@@ -236,12 +230,10 @@ elif page == "House Price Prediction":
                 "Algorithm": [C.MODEL_NAMES[k] for k in allp],
                 "Predicted price (PKR)": [f"{v:,.0f}" for v in allp.values()],
                 "Lakh": [f"{v/1e5:,.2f}" for v in allp.values()],
-                "Crore": [f"{v/1e7:,.3f}" for v in allp.values()]}), use_container_width=True, hide_index=True)
+                "Crore": [f"{v/1e7:,.3f}" for v in allp.values()]}), width="stretch", hide_index=True)
         except ValueError as e:
             for line in str(e).splitlines():
                 st.error(line)
-        except Exception as e:  # keep the app alive on unexpected errors
-            st.error(f"Prediction failed: {e}")
 
 # ================================================================== C. Comparison
 elif page == "Model Comparison":
@@ -255,18 +247,18 @@ elif page == "Model Comparison":
                      "RMSE (PKR)": round(t["RMSE"]), "R² (test)": round(t["R2"], 4),
                      "R² (train)": round(tr["R2"], 4), "CV RMSE (PKR)": round(v["cv_rmse"]),
                      "Train time (s)": v["train_seconds"]})
-    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
     st.success(f"🏆 Best-performing model ({metrics['selection_rule']}): **{metrics['best_model_name']}**. "
                "All three models remain available in the prediction page.")
     if metrics["is_synthetic"]:
         st.info("Rankings reflect the synthetic data's pricing formula; results on real data may differ.")
     a, b = st.columns(2)
-    a.plotly_chart(V.metric_bars(metrics), use_container_width=True)
-    b.plotly_chart(V.r2_bar(metrics), use_container_width=True)
+    a.plotly_chart(V.metric_bars(metrics), width="stretch")
+    b.plotly_chart(V.r2_bar(metrics), width="stretch")
     st.subheader("Actual vs predicted")
     cols = st.columns(3)
     for col, k in zip(cols, C.MODEL_KEYS):
-        col.plotly_chart(V.actual_vs_predicted(preds, k), use_container_width=True)
+        col.plotly_chart(V.actual_vs_predicted(preds, k), width="stretch")
     st.subheader("Prediction error analysis")
     show_img("error_analysis.png")
 
@@ -290,7 +282,7 @@ elif page == "Decision Tree Analysis":
     st.code(DT.tree_text(m, depth), language="text")
     st.subheader("Feature importance")
     st.plotly_chart(V.importance_bar(DT.feature_importance(m), "Decision Tree feature importance", V.MODEL_COLORS[DT.KEY], 15),
-                    use_container_width=True)
+                    width="stretch")
     st.subheader("Prediction explanation")
     inp = sample_input()
     st.caption("Uses the last property entered on the prediction page (or a default DHA house).")
@@ -305,7 +297,7 @@ elif page == "Decision Tree Analysis":
     with st.expander("Hyper-parameter tuning results (best 25 by cross-validated RMSE)"):
         p = C.METRICS_DIR / "decision_tree_tuning.csv"
         if p.exists():
-            st.dataframe(pd.read_csv(p), use_container_width=True, hide_index=True)
+            st.dataframe(pd.read_csv(p), width="stretch", hide_index=True)
 
 # ================================================================== E. Linear regression
 elif page == "Linear Regression Analysis":
@@ -319,16 +311,16 @@ elif page == "Linear Regression Analysis":
     st.caption("Numeric features are standardised: the effect is for +1 standard deviation. Category rows "
                "(society, property type) are comparable with each other. Effect % = e^coef − 1.")
     coefs = LR.coefficients(m)
-    st.dataframe(coefs.round(4), use_container_width=True, hide_index=True)
+    st.dataframe(coefs.round(4), width="stretch", hide_index=True)
     st.subheader("Regression relationships")
     show_img("linear_regression_relationship.png")
-    st.plotly_chart(V.actual_vs_predicted(preds, LR.KEY), use_container_width=True)
+    st.plotly_chart(V.actual_vs_predicted(preds, LR.KEY), width="stretch")
     st.subheader("Prediction results for a property")
     inp = sample_input()
     try:
         price = P.predict(m, inp)
         st.metric("Predicted price", P.price_formats(price)["pkr"], P.price_formats(price)["mixed"])
-        st.plotly_chart(V.contribution_bar(P.explain(LR.KEY, m, inp)), use_container_width=True)
+        st.plotly_chart(V.contribution_bar(P.explain(LR.KEY, m, inp)), width="stretch")
     except ValueError as e:
         st.error(str(e))
 
@@ -348,16 +340,16 @@ elif page == "Random Forest Analysis":
     metric_row(RF.KEY)
     st.subheader("Feature importance")
     st.plotly_chart(V.importance_bar(RF.feature_importance(m), "Random Forest feature importance (± std across trees)",
-                                     V.MODEL_COLORS[RF.KEY], 15), use_container_width=True)
+                                     V.MODEL_COLORS[RF.KEY], 15), width="stretch")
     st.subheader("Actual vs predicted")
-    st.plotly_chart(V.actual_vs_predicted(preds, RF.KEY), use_container_width=True)
+    st.plotly_chart(V.actual_vs_predicted(preds, RF.KEY), width="stretch")
     st.subheader("Many trees, one prediction")
     inp = sample_input()
     try:
         ex = P.explain(RF.KEY, m, inp)
         st.write(f"For the current property, {ex['n_trees']} trees predict between PKR {ex['min']/1e6:,.1f} M and "
                  f"{ex['max']/1e6:,.1f} M; combining them gives **PKR {ex['ensemble']:,.0f}**.")
-        st.plotly_chart(V.tree_prediction_hist(ex["tree_predictions"], ex["ensemble"]), use_container_width=True)
+        st.plotly_chart(V.tree_prediction_hist(ex["tree_predictions"], ex["ensemble"]), width="stretch")
     except ValueError as e:
         st.error(str(e))
 
@@ -373,14 +365,14 @@ else:
     else:
         st.caption(f"{len(f):,} properties selected")
         a, b = st.columns(2)
-        a.plotly_chart(V.society_bar(f), use_container_width=True)
-        b.plotly_chart(V.price_histogram(f), use_container_width=True)
+        a.plotly_chart(V.society_bar(f), width="stretch")
+        b.plotly_chart(V.price_histogram(f), width="stretch")
         a, b = st.columns(2)
-        a.plotly_chart(V.size_box(f), use_container_width=True)
-        b.plotly_chart(V.price_per_marla_bar(f), use_container_width=True)
-        st.plotly_chart(V.area_scatter(f), use_container_width=True)
-        st.plotly_chart(V.location_box(f), use_container_width=True)
+        a.plotly_chart(V.size_box(f), width="stretch")
+        b.plotly_chart(V.price_per_marla_bar(f), width="stretch")
+        st.plotly_chart(V.area_scatter(f), width="stretch")
+        st.plotly_chart(V.location_box(f), width="stretch")
         a, b = st.columns(2)
-        a.plotly_chart(V.society_treemap(f), use_container_width=True)
-        b.plotly_chart(V.property_type_box(f), use_container_width=True)
-        st.plotly_chart(V.correlation_heatmap(f), use_container_width=True)
+        a.plotly_chart(V.society_treemap(f), width="stretch")
+        b.plotly_chart(V.property_type_box(f), width="stretch")
+        st.plotly_chart(V.correlation_heatmap(f), width="stretch")
